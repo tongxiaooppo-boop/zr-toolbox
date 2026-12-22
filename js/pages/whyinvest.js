@@ -8,12 +8,13 @@ const FILM = '../film/money.html';
 const tool = TOOLS.find(t => t.id === 'whyinvest');
 const sections = [['film', '75 秒短片'], ['numbers', '0050 對比其他：100 萬放到現在'], ['claims', '三個常見說法，對不對'], ['house', '換成房價來看，再加上黃金'], ['years', '放越久，輸的機會越小'], ['before', '投入之前先想這 4 件事'], ['limits', '這頁的限制']];
 const toolLinks = ids => ids.map((id, i) => { const { no, title, href } = TOOLS.find(t => t.id === id); return [i ? '、' : '', h('a', { href: href.replace(/^tools\//, '') }, no + ' ' + title)]; });
-const ym = m => m.slice(0, 4) + ' 年 ' + +m.slice(5) + ' 月';
+const ym = m => m.slice(0, 4) + '/' + +m.slice(5);
 const wan = v => Math.round(v) + ' 萬';
+// 數字並排的小表（手機也是一張表，不拆成卡片）。第一格可給 [標題, 小字]；第一格以外可給 { v, low } ，low＝輸給通膨
 const table = (caption, head, rows) => h('div', { class: 'compare-wrap fit', tabindex: '0', role: 'region', 'aria-label': caption },
-  h('table', { class: 'card-table' }, h('caption', {}, caption),
+  h('table', { class: 'num-table' }, h('caption', {}, caption),
     h('thead', {}, h('tr', {}, head.map(t => h('th', { scope: 'col' }, t)))),
-    h('tbody', {}, rows.map(([first, ...rest]) => h('tr', {}, h('th', { scope: 'row' }, first), rest.map((v, i) => h('td', { 'data-label': head[i + 1] }, v)))))));
+    h('tbody', {}, rows.map(([first, ...rest]) => h('tr', {}, h('th', { scope: 'row' }, Array.isArray(first) ? [first[0], h('small', {}, first[1])] : first), rest.map(c => c?.v != null ? h('td', { class: c.low ? 'low' : 'up' }, c.v) : h('td', {}, c)))))));
 
 // 0050 對比其他：可換起點，全部扣掉物價、起點＝100 萬
 const STARTS = [['2000-01', '2000 年初'], ['2003-06', '2003 年中'], ['2007-12', '2008 年初'], ['2019-12', '2020 年初']];
@@ -33,7 +34,7 @@ function showFrom(m, name) {
     m === '2000-01' ? h('p', { class: 'muted' }, '這個起點沒有房價（指數 2001 年才開始），0050 上市前用台股大盤代替、沒算股息，所以比實際低一些。') : '');
 }
 showFrom('2007-12', '2008 年初');
-const moments = [['2009-01', '金融海嘯最低點'], ['2012-12', '0050 最後一次低於 100 萬（99.7 萬）'], ['2020-03', '疫情大跌'], ['2021-12', '2022 大跌之前'], ['2022-10', '2022 大跌之後'], [D.m.at(-1), '資料最後一個月']];
+const moments = [['2009-01', '金融海嘯最低點'], ['2012-12', '0050 最後一次低於 100（99.7）'], ['2020-03', '疫情大跌'], ['2021-12', '2022 大跌之前'], ['2022-10', '2022 大跌之後'], [D.m.at(-1), '資料最後一個月']];
 
 document.getElementById('app').append(
   toolHeader(tool),
@@ -52,12 +53,13 @@ document.getElementById('app').append(
     h('p', {}, '把 100 萬放在不同地方，扣掉物價之後相當於起點時的幾萬。100 萬那條橫線就是通膨，在線下面就是輸給通膨。換個起點，輸贏會不一樣。'),
     h('div', { class: 'field' }, h('strong', {}, '從哪時開始'), h('div', { class: 'example-starts' }, startBtns)), chartBox,
     h('p', { class: 'muted' }, '左邊的刻度每一格是倍數，不是固定金額，這樣前面的大跌才看得清楚。'),
-    table('幾個關鍵時間點（2008 年初的 100 萬，扣掉物價後）', ['時間', '發生什麼', '現金', '定存', '台灣房價', '黃金', '0050'],
-      moments.map(([m, what]) => { const i = D.m.indexOf(m); return [ym(m), what, wan(D.cash[i]), wan(D.dep[i]), wan(D.house[i]), wan(D.gold[i]), wan(D.eq[i])]; }))),
+    table('幾個關鍵時間點：2008 年初的 100 萬，扣掉物價後剩幾萬', ['時間', '現金', '定存', '房價', '黃金', '0050'],
+      moments.map(([m, what]) => { const i = D.m.indexOf(m); return [[ym(m), what], ...['cash', 'dep', 'house', 'gold', 'eq'].map(k => ({ v: String(Math.round(D[k][i])), low: D[k][i] < 99.5 }))]; })),
+    h('p', { class: 'muted' }, '藍灰色的數字低於 100，表示輸給通膨。')),
   h('section', { class: 'card article', id: 'claims' }, h('h2', {}, '三個常見說法，對不對'),
     CLAIMS.map(c => [h('h3', {}, `「${c.claim}」：${c.tag}`), h('p', {}, c.fact), h('p', { class: 'muted' }, c.note)]),
-    table('錢和物價各變成幾倍（2007 年底＝1）', ['時間', '美國國債', '美國 M2', '台灣 M2', '台灣物價'],
-      ['2007-12', '2012-12', '2017-12', '2020-12', D.m.at(-1)].map(m => { const i = D.m.indexOf(m); return [ym(m), D.debt[i].toFixed(1) + ' 兆美元', D.usm2[i].toFixed(1) + ' 倍', D.twm2[i].toFixed(1) + ' 倍', D.cpi[i].toFixed(2) + ' 倍']; }))),
+    table('美國國債、市場上的錢（M2）、台灣物價各變成幾倍（2007 年底＝1）', ['時間', '美債', '美國M2', '台灣M2', '物價'],
+      ['2007-12', '2012-12', '2017-12', '2020-12', D.m.at(-1)].map(m => { const i = D.m.indexOf(m); return [ym(m), (D.debt[i] / D.debt[0]).toFixed(1), D.usm2[i].toFixed(1), D.twm2[i].toFixed(1), D.cpi[i].toFixed(2)]; }))),
   h('section', { class: 'card article', id: 'house' }, h('h2', {}, '換成房價來看，再加上黃金'),
     HOUSE_NOTE.map(t => h('p', {}, t)),
     table('2008 年初買得到一間的錢，現在買得到幾間', ['放在哪裡', '現在買得到'],
@@ -65,8 +67,8 @@ document.getElementById('app').append(
     h('p', {}, HOUSE_AFTER), GOLD_NOTE.map(t => h('p', {}, t))),
   h('section', { class: 'card article', id: 'years' }, h('h2', {}, '放越久，輸的機會越小'),
     ROLL_NOTE.map(t => h('p', {}, t)),
-    table('放幾年後輸給通膨的比例', ['放多久', '試了幾個起點', '0050 輸通膨', '定存輸通膨', '0050 最差一次（扣物價）'],
-      D.roll.map(([y, n, eq, dep, worst]) => [y + ' 年', n + ' 個', eq ? eq + '%' : '沒輸過', dep + '%', (worst < 0 ? '−' : '＋') + Math.abs(worst) + '%']))),
+    table('放幾年後輸給通膨的比例（最差＝扣掉物價後的漲跌）', ['放多久', '0050 輸', '定存輸', '0050 最差'],
+      D.roll.map(([y, n, eq, dep, worst]) => [[y + ' 年', n + ' 個起點'], eq ? eq + '%' : '沒輸過', dep + '%', (worst < 0 ? '−' : '＋') + Math.abs(worst) + '%']))),
   h('section', { class: 'card article', id: 'before' }, h('h2', {}, '投入之前先想這 4 件事'),
     h('ol', {}, BEFORE.map(b => h('li', {}, b.text, ' （', toolLinks(b.tools), '）')))),
   h('section', { class: 'card article', id: 'limits' }, h('h2', {}, '這頁的限制'), WHY_LIMITS.map(t => h('p', {}, t))),

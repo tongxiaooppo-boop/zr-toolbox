@@ -276,8 +276,8 @@ ul.checks li { margin-block: 10px; overflow-wrap: anywhere; }
 .crash-bar-val{font-variant-numeric:tabular-nums;font-size:14px}
 
 /* 首頁收合區＋新手路線按鈕＋計算機兩種型態（v5.13） */
-.hero-small img{max-height:180px;object-fit:cover}
-@media (min-width:600px){.hero-small img{max-height:260px}}
+.hero-small img{width:auto;max-width:100%;margin:0 auto}
+@media (min-width:600px){.hero-small img{max-height:360px}}
 .path-steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .path-steps button{flex:1 1 auto}
 .path-steps button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
@@ -369,3 +369,11 @@ details.group .shortcuts{margin-top:4px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #numbers .chart .s2{stroke:#ff7a45}:root:not([data-theme="light"]) #numbers .chart .key.s2::before{background:#ff7a45}}
 :root[data-theme="dark"] #numbers .chart .s2{stroke:#ff7a45}:root[data-theme="dark"] #numbers .chart .key.s2::before{background:#ff7a45}
 .example-starts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.example-starts [aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.compare-wrap .num-table{width:100%;font-variant-numeric:tabular-nums}
+.compare-wrap .num-table :is(th,td){padding:9px 6px;vertical-align:middle;font-size:16px;line-height:1.35;white-space:nowrap}
+.compare-wrap .num-table :is(th,td):not(:first-child){text-align:right}
+.compare-wrap .num-table thead th{font-size:14px}
+.compare-wrap .num-table tbody th{font-size:14px;font-weight:700;white-space:normal;overflow-wrap:normal}
+.num-table th small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.num-table .up{font-weight:700}.num-table .low{color:var(--bad)}
+@media (max-width:600px){.compare-wrap .num-table :is(th,td){padding:8px 4px}.compare-wrap .num-table thead th{font-size:13px}.compare-wrap .num-table :is(th,td):first-child{padding-left:8px}.compare-wrap .num-table :is(th,td):last-child{padding-right:8px}}
