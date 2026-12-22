@@ -49,7 +49,7 @@ document.getElementById('app').append(
   h('figure', { class: 'hero hero-small' },
     h('img', { src: 'img/home/hero.webp', alt: '年輕的小安持續存入硬幣，沿著樹木成長的小路，走到年老時在樹下悠閒泡茶的生活。', width: 1536, height: 1024 }),
     h('figcaption', {}, '長期、分散、量力而為；投資有賺有賠，過去不代表未來。')),
-  h('p', {}, h('a', { class: 'button-link', href: 'tools/whyinvest.html' }, '▶ 75 秒短片：你的 100 萬正在沉下去')),
+  h('p', {}, h('a', { class: 'button-link', href: 'tools/whyinvest.html' }, '▶ 103 秒短片：0050 雲霄飛車')),
   h('section', { class: 'card path', id: 'path' },
     h('h2', {}, '新手路線：照順序看'),
     h('p', { class: 'muted' }, '不知道從哪開始？按「第 1 步」往下走。'),

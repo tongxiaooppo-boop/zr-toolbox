@@ -4,9 +4,9 @@ import { TOOLS } from '../data/tools.js';
 import { MONEY as D } from '../data/whyinvest-data.js';
 import { WHY_INTRO, CLAIMS, HOUSE_NOTE, HOUSE_AFTER, GOLD_NOTE, ROLL_NOTE, BEFORE, WHY_LIMITS, WHY_REFS } from '../data/whyinvest.js';
 
-const FILM = '../film/money.html';
+const FILM = '../film/coaster.html', SHOP = '../film/shop.html';
 const tool = TOOLS.find(t => t.id === 'whyinvest');
-const sections = [['film', '75 秒短片'], ['numbers', '0050 對比其他：100 萬放到現在'], ['claims', '三個常見說法，對不對'], ['house', '換成房價來看，再加上黃金'], ['years', '放越久，輸的機會越小'], ['before', '投入之前先想這 4 件事'], ['limits', '這頁的限制']];
+const sections = [['film', '兩支短片'], ['numbers', '0050 對比其他：100 萬放到現在'], ['claims', '三個常見說法，對不對'], ['house', '換成房價來看，再加上黃金'], ['years', '放越久，輸的機會越小'], ['before', '投入之前先想這 4 件事'], ['limits', '這頁的限制']];
 const toolLinks = ids => ids.map((id, i) => { const { no, title, href } = TOOLS.find(t => t.id === id); return [i ? '、' : '', h('a', { href: href.replace(/^tools\//, '') }, no + ' ' + title)]; });
 const ym = m => m.slice(0, 4) + '/' + +m.slice(5);
 const wan = v => Math.round(v) + ' 萬';
@@ -41,12 +41,19 @@ document.getElementById('app').append(
   h('section', { class: 'card article' }, h('h2', {}, '先講結論'), WHY_INTRO.map(t => h('p', {}, t)),
     h('div', { class: 'field' }, h('strong', {}, '通膨是什麼'), infoChip('inflation')),
     h('div', { class: 'field' }, h('strong', {}, '購買力是什麼'), infoChip('real-value'))),
-  h('section', { class: 'card article', id: 'film' }, h('h2', {}, '75 秒短片：你的 100 萬正在沉下去'),
+  h('section', { class: 'card article', id: 'film' }, h('h2', {}, '兩支短片'),
+    h('h3', {}, '0050 雲霄飛車'),
     h('figure', { class: 'figure' },
-      h('a', { href: FILM }, h('img', { src: '../img/whyinvest/film.webp', alt: '短片畫面：海上漂著兩疊鈔票，一疊慢慢下沉，一疊放在救生圈上，旁邊有一隻寫著「通膨」的鯊魚。點圖看短片。', width: 1280, height: 720 })),
-      h('figcaption', {}, '水面代表通膨：浮著是跟得上物價，沉下去是越來越買不起。')),
-    h('p', {}, h('a', { class: 'button-link', href: FILM }, '▶ 看短片（75 秒，有聲音）')),
-    h('p', { class: 'muted' }, '短片的高度都照真實數字算。不方便看影片，下面的圖和文字講的是同一件事，還多了黃金和房價。短片約 2.7 MB，看過一次才會存進手機。')),
+      h('a', { href: FILM }, h('img', { src: '../img/whyinvest/film.webp', alt: '短片畫面：暴風雨裡，寫著 0050 的紅色雲霄飛車往下俯衝，旁邊捲起一道巨浪。點圖看短片。', width: 1280, height: 720 })),
+      h('figcaption', {}, '軌道的高低，就是 2003 年 6 月放進 100 萬之後的漲跌。這一段是 2008 年金融海嘯。')),
+    h('p', {}, h('a', { class: 'button-link', href: FILM }, '▶ 坐一趟（103 秒，有聲音）')),
+    h('p', { class: 'muted' }, '短片裡的金額含股息再投入，沒有扣掉物價和稅費；下面的圖表有扣掉物價，所以數字會比較小。畫面會晃，怕暈的人看下面的圖就好。短片約 3.4 MB，看過一次才會存進手機。'),
+    h('h3', {}, '你的 100 萬，還剩幾箱？'),
+    h('figure', { class: 'figure' },
+      h('a', { href: SHOP }, h('img', { src: '../img/whyinvest/shop.webp', alt: '短片畫面：晚上的雜貨店，現金的貨架空了一些，0050 的貨堆到店外、比屋頂還高。點圖看短片。', width: 1280, height: 720, loading: 'lazy' })),
+      h('figcaption', {}, '一箱貨＝2008 年 1 萬元買得到的東西。架上剩幾箱，就是錢還買得到多少。')),
+    h('p', {}, h('a', { class: 'button-link', href: SHOP }, '▶ 進雜貨店看看（83 秒，有聲音）')),
+    h('p', { class: 'muted' }, '把 100 萬分別放現金、定存、0050，從 2008 年走到 2026 年。這支有扣掉物價，跟下面的圖表是同一套數字。約 2.9 MB。')),
   h('nav', { class: 'card article', 'aria-label': '本頁目錄' }, h('h2', {}, '這頁有什麼'),
     h('ol', {}, sections.map(([id, title]) => h('li', {}, h('a', { href: '#' + id }, title))))),
   h('section', { class: 'card article', id: 'numbers' }, h('h2', {}, '0050 對比其他：100 萬放到現在'),

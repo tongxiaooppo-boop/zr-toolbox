@@ -44,9 +44,12 @@ test('whyinvest: rolling table backs the wording', () => {
   assert.equal(by[10][2], 0); assert.equal(by[15][2], 0);
 });
 test('whyinvest: film exists, links back, no external requests', () => {
-  assert.ok(existsSync('img/whyinvest/film.webp'));
-  const f = readFileSync('film/money.html', 'utf8');
+  assert.ok(existsSync('img/whyinvest/film.webp') && existsSync('img/whyinvest/shop.webp'));
+  for (const name of ['coaster', 'shop']) {
+    assert.ok(readFileSync('js/pages/whyinvest.js', 'utf8').includes(`'../film/${name}.html'`));
+    const f = readFileSync(`film/${name}.html`, 'utf8');
   assert.ok(f.includes('href="../tools/whyinvest.html"') && f.includes('href="../tools/whyinvest.html#numbers"'));
   assert.ok(!/<(script|link|img|audio)[^>]+(src|href)="https?:/.test(f));
+  }
   for (const b of BEFORE) for (const id of b.tools) assert.ok(TOOLS.some(t => t.id === id), id);
 });
