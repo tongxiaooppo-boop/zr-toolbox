@@ -363,3 +363,9 @@ details.group .shortcuts{margin-top:4px}
 @media (max-width: 600px) {
   .stress-layout { display: grid; grid-template-columns: minmax(0, 1fr); }
 }
+/* ㉛ whyinvest：欄位少的表不撐到 900px；定存線加虛線，深色模式換橘色（原本和 0050 太像） */
+.compare-wrap.fit table{min-width:0}
+#numbers .chart .line.s2{stroke-dasharray:7 4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #numbers .chart .s2{stroke:#ff7a45}:root:not([data-theme="light"]) #numbers .chart .key.s2::before{background:#ff7a45}}
+:root[data-theme="dark"] #numbers .chart .s2{stroke:#ff7a45}:root[data-theme="dark"] #numbers .chart .key.s2::before{background:#ff7a45}
+.example-starts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.example-starts [aria-pressed=true]{background:var(--accent);color:var(--on-accent)}

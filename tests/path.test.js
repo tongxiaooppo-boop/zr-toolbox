@@ -8,7 +8,7 @@ test('path: 5 steps in order, every id exists, no duplicates', () => {
   const ids = PATH.flatMap(p => p.ids);
   assert.equal(new Set(ids).size, ids.length);
   for (const id of ids) assert.ok(TOOLS.some(t => t.id === id), id);
-  assert.deepEqual(ids, ['riskquiz', 'riskprofile', 'basics', 'products', 'etf101', 'dca', 'crash', 'zr101', 'decay', 'recover', 'loans']);
+  assert.deepEqual(ids, ['riskquiz', 'riskprofile', 'basics', 'products', 'etf101', 'whyinvest', 'dca', 'crash', 'zr101', 'decay', 'recover', 'loans']);
 });
 
 test('path: pathPlace gives step and next ready tool, skipping planned ones', () => {
@@ -16,7 +16,9 @@ test('path: pathPlace gives step and next ready tool, skipping planned ones', ()
   const quiz = pathPlace('riskquiz');
   assert.equal(quiz.step, 1); assert.equal(quiz.title, '認識自己');
   assert.equal(quiz.next.id, rp.status === 'ready' ? 'riskprofile' : 'basics'); // ㉗ 做好前跳過
-  assert.equal(pathPlace('etf101').next.id, 'dca');    // 第 3 步：⑦ 持續投入（2026-11-25 加）
+  assert.equal(pathPlace('etf101').next.id, 'whyinvest'); // 第 3 步開頭：㉛ 錢放著不動會怎樣（2026-12-22 加）
+  assert.equal(pathPlace('whyinvest').step, 3);
+  assert.equal(pathPlace('whyinvest').next.id, 'dca');    // ⑦ 持續投入（2026-11-25 加）
   const crash = TOOLS.find(t => t.id === 'crash');
   assert.equal(pathPlace('dca').next.id, crash.status === 'ready' ? 'crash' : 'zr101'); // ㉙ 股災與心態（2026-11-25 加）
   assert.equal(pathPlace('crash').step, 3);
