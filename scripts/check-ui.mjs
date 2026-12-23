@@ -1,4 +1,4 @@
-// 驗收 UI 統一美化（Neo-brutalism；2026-11-25 v2 改穩健成長配色：深海軍藍＋暖金）的機械條件（Opus 寫，Codex 不准改）。用法：node scripts/check-ui.mjs
+// 驗收「存摺」風格（2026-12-23 使用者選定，取代 Neo-brutalism）的機械條件（Opus 寫，Codex 不准改）。用法：node scripts/check-ui.mjs
 import { readFileSync, readdirSync } from 'node:fs';
 
 const css = readFileSync('css/app.css', 'utf8');
@@ -7,15 +7,15 @@ let bad = 0;
 const fail = m => { console.log('FAIL ' + m); bad++; };
 const need = (re, m) => { if (!re.test(css)) fail(m); };
 
-need(/--bg:\s*#f8f5ee/i, '淺色 --bg 要是 #f8f5ee（暖米白）');
-need(/--accent:\s*#f2b134/i, '淺色 --accent 要是 #f2b134（暖金）');
+need(/--bg:\s*#eef2f6/i, '淺色 --bg 要是 #eef2f6（存摺淡藍）');
+need(/--accent:\s*#d99a1c/i, '淺色 --accent 要是 #d99a1c（金）');
 need(/--brand:\s*#1f3a68/i, '淺色 --brand 要是 #1f3a68（深海軍藍）');
-need(/--brand:\s*#8fb4ff/i, '深色 --brand 要是 #8fb4ff');
+need(/--brand:\s*#a9c4f5/i, '深色 --brand 要是 #a9c4f5');
 if (/--festive|#d62839/i.test(css)) fail('不要過年紅金（--festive／#d62839）');
 need(/\.hero\b/, '要有 .hero（首頁主圖）樣式');
 if (/#ff5a36|#ff7a59/i.test(css)) fail('還留著舊橘紅 accent #ff5a36／#ff7a59');
-need(/--shadow:\s*5px 5px 0/, '要有 --shadow: 5px 5px 0 …');
-need(/--bw:\s*3px/, '要有 --bw: 3px');
+if (/--shadow|\d+px \d+px 0 var\(--line\)/.test(css)) fail('不要硬陰影（存摺風格沒有陰影）');
+need(/\.result > \.explain:first-child\{background:var\(--res\)/, '只有第一個答案是深藍色塊');
 need(/prefers-color-scheme:\s*dark/, '要有深色模式');
 need(/:root\[data-theme="?dark"?\]/, '要有 :root[data-theme=dark]');
 need(/\.explain:has\(\.metric\.ok\)/, '結果卡要依 tone 填色（.explain:has(.metric.ok)）');

@@ -150,10 +150,16 @@ export function lineChart({ series, label, yFormat = String, baseline, height = 
     const pick = nice.length > 5 ? tens : nice;
     if (pick.length >= 2) ticks = pick;
   }
+  // x 軸刻度：和右邊那個會疊在一起的就不畫，最後一個不超出右緣（字寬用 12px 估）
+  const xLabels = [];
+  for (const t of [...(xTicks || [])].reverse()) {
+    const half = [...t.text].reduce((w, c) => w + (c > '\u2e80' ? 12 : 7), 0) / 2, at = x(t.index), right = xLabels[0];
+    if (!right || Math.min(at, W - half) + half + 4 <= Math.min(right.x, W - right.half) - right.half) xLabels.unshift({ text: t.text, x: at, half });
+  }
   const svg = s('svg', { viewBox: `0 0 ${W} ${height}`, role: 'img', 'aria-label': label },
     ticks.map(t => [s('line', { class: 'grid', x1: L, x2: W - R, y1: y(t), y2: y(t) }),
       s('text', { class: 'tick', x: L - 4, y: y(t) + 4, 'text-anchor': 'end' }, yFormat(t))]),
-    (xTicks || []).map(t => s('text', { class: 'tick', x: x(t.index), y: height - 6, 'text-anchor': 'middle' }, t.text)),
+    xLabels.map(t => s('text', { class: 'tick', x: Math.min(t.x, W - t.half), y: height - 6, 'text-anchor': 'middle' }, t.text)),
     baseline != null ? s('line', { class: 'base', x1: L, x2: W - R, y1: y(baseline), y2: y(baseline) }) : null,
     series.map((ser, k) => s('polyline', { class: 'line s' + (ser.color ?? k), fill: 'none',
       points: ser.values.map((v, i) => x(i).toFixed(1) + ',' + y(v).toFixed(1)).join(' ') })));

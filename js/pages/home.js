@@ -21,6 +21,7 @@ const stepBtns = PATH.map(step => h('button', { type: 'button', class: 'secondar
   stepBtns.forEach(b => b.setAttribute('aria-pressed', 'false'));
   if (open) { stepPanel.replaceChildren(); return; }
   stepBtns[step.step - 1].setAttribute('aria-pressed', 'true');
+  stepBtns[step.step - 1].after(stepPanel); // 展開在按的那一步下面
   stepPanel.replaceChildren(h('strong', {}, `第 ${step.step} 步 ${step.title}`), h('span', { class: 'muted' }, step.question), h('div', {}, toolLinks(step.ids)));
 } }, `第 ${step.step} 步 ${step.title}`));
 
@@ -43,8 +44,9 @@ const openFromHash = () => {
 };
 
 document.getElementById('app').append(
-  h('h1', { class: 'site-title' }, '股票兩三件事'),
-  h('p', { class: 'slogan' }, SLOGANS[new Date().getDate() % SLOGANS.length]),
+  h('header', { class: 'home-cover' },
+    h('h1', { class: 'site-title' }, '股票兩三件事'),
+    h('p', { class: 'slogan' }, SLOGANS[new Date().getDate() % SLOGANS.length])),
   h('p', { class: 'site-sub' }, '點一張卡片就能算；看不懂的詞，點旁邊的 ⓘ。'),
   h('figure', { class: 'hero hero-small' },
     h('img', { src: 'img/home/hero.webp', alt: '年輕的小安持續存入硬幣，沿著樹木成長的小路，走到年老時在樹下悠閒泡茶的生活。', width: 1536, height: 1024 }),

@@ -1,5 +1,17 @@
 # zr-toolbox 交接檔
 
+## 2026-12-23
+
+- **全站改版「存摺」風格**（使用者從四種樣稿選 A；取代 Neo-brutalism）。規則寫在 `css/app.css` 後半「存摺風格」那段開頭：
+  - 整頁一個底色，段落用細線分開，不放卡片框、不放陰影。
+  - 深藍色塊只給頁首和**第一個答案**（`.result > .explain:first-child`）；其他答案往下一條條列，要注意的數字（warn）用淺金底標出。
+  - 金色只給主按鈕、頁首底線、連結底線。線圖第一條線用 `--gold-line`（對比較夠），深色模式第 3 條線改橘色。
+  - 頁首滿版用 `border-image` 做，不要改回 `100vmax` 的偽元素，會讓電腦版可以左右捲。
+- 新手路線改成直排，內容展開在按的那一步下面。句子裡的連結不再把標點擠到下一行。線圖 x 軸刻度太近時自動略過前一個（`components.js` 的 `xLabels`）。
+- **首頁主圖全新重畫**（Codex sol，任務書 `collab/to-codex-hero.md`）；舊圖拿金幣的左手畫成右手。
+- `scripts/check-ui.mjs` 改成檢查新風格。驗收：tests 223、smoke 31 全過；33 頁在 390／340／1280 寬、淺色與深色都量過點擊大小與對比。
+- 預覽與量測腳本：`D:/g/claude/tmp/zr-toolbox-preview`（`measure.mjs` 量測、`states.mjs` 截算完後的畫面、`upg.mjs` 驗證舊版換新版）。
+
 ## 2026-12-22
 
 - **㉛ 第二支短片「你的 100 萬，還剩幾箱？」**：`film/shop.html`（83 秒、2.9 MB，雜貨店版），由 `D:\ok\money-anim\shop` 的 `node build.mjs --zr` 產生；有扣物價，跟頁面圖表同口徑。
