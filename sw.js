@@ -1,7 +1,7 @@
 // Service worker：安裝時把整站存進手機（全部離線可用、不靠 GitHub）；平常先連網、連不上才用快取（network-first）。
 // VERSION 與 PRECACHE 由 scripts/gen-precache.mjs 產生，改了網站任何檔案後要重跑（tests/pwa.test.js 會檢查）。
 // 網站一改 VERSION 就變 → 手機下次連網時裝新版 service worker、重新下載整份；連不上就繼續用手機裡那份。
-const VERSION = 'eabedb1f5d14';
+const VERSION = '20c52ff499a4';
 const CACHE = 'zr-toolbox-' + VERSION;
 const PRECACHE = ["./",
   "css/app.css",
@@ -213,12 +213,35 @@ const PRECACHE = ["./",
   "tools/yearcheck.html",
   "tools/zr101.html"];
 
+// 下載快取裡還沒有的檔，回傳沒抓到的檔數。上次中斷前抓好的不重抓。
+// 404／410＝網站上真的沒有這個檔，不算失敗，免得一個檔讓手機永遠換不了新版。
+async function fill() {
+  const c = await caches.open(CACHE), have = new Set((await c.keys()).map(r => r.url));
+  const todo = PRECACHE.filter(f => !have.has(new URL(f, self.location.href).href));
+  let failed = 0;
+  const worker = async () => {
+    for (let f; (f = todo.shift());) {
+      try {
+        const r = await fetch(new Request(f, { cache: 'reload' }));
+        if (r.ok) await c.put(f, r); else if (r.status !== 404 && r.status !== 410) failed++;
+      } catch { failed++; }
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, worker));
+  return failed;
+}
+
+// 更新：全部到齊才換版；沒到齊就讓安裝失敗，舊版和舊快取照常使用，下次開啟時接著下載。
+// 第一次安裝沒有舊版可用，先裝起來，缺的由下面的 'fill' 補。
 self.addEventListener('install', e => {
   self.skipWaiting();
-  // 逐檔下載，個別失敗不擋安裝（之後開到那頁時 network-first 會補存）。
-  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(
-    PRECACHE.map(f => fetch(new Request(f, { cache: 'reload' })).then(r => r.ok && c.put(f, r)))
-  )));
+  e.waitUntil(fill().then(failed => {
+    if (failed && self.registration.active) throw new Error(`離線檔還缺 ${failed} 個，下次再試`);
+  }));
+});
+// 每次開頁面 js/pwa.js 會送 'fill'：補回缺的檔（同網址的其他網站可能把快取刪掉）。正在換新版時不補舊的。
+self.addEventListener('message', e => {
+  if (e.data === 'fill' && !self.registration.installing) e.waitUntil(fill());
 });
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
